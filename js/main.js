@@ -29,6 +29,7 @@ window.G1452 = window.G1452 || {};
 
     Input.init(canvas);
     Levels.loadLevel(1);
+    state.screen = CONFIG.STATES.PLAYING;
 
     state.isRunning = true;
     lastTimestamp = performance.now();
@@ -48,12 +49,25 @@ window.G1452 = window.G1452 || {};
       fpsFrames = 0;
     }
 
-    Environment.update(dt);
-    Levels.update(dt);
-    TachometerNetwork.update(dt);
-    Flywheels.update(dt);
-    CrystalBeam.update(dt);
-    Player.update(dt);
+    if (state.screen === CONFIG.STATES.PLAYING) {
+      Environment.update(dt);
+      Levels.update(dt);
+      TachometerNetwork.update(dt);
+      Flywheels.update(dt);
+      CrystalBeam.update(dt);
+      Player.update(dt);
+    } else if (state.screen === CONFIG.STATES.WIN) {
+      if (Input.wasKeyPressed("Enter") || Input.wasKeyPressed("Space") || Input.mouse.justPressed) {
+        const nextLevel = state.currentLevel === 1 ? 2 : 1;
+        Levels.loadLevel(nextLevel);
+        state.screen = CONFIG.STATES.PLAYING;
+      }
+    } else if (state.screen === CONFIG.STATES.LOSE) {
+      if (Input.wasKeyPressed("KeyR") || Input.wasKeyPressed("Enter") || Input.mouse.justPressed) {
+        Levels.loadLevel(state.currentLevel);
+        state.screen = CONFIG.STATES.PLAYING;
+      }
+    }
     Input.endFrame();
   }
 
@@ -112,6 +126,24 @@ window.G1452 = window.G1452 || {};
     Player.render(ctx);
     Levels.render(ctx);
     renderFoundationStatus();
+
+    if (state.screen === CONFIG.STATES.WIN || state.screen === CONFIG.STATES.LOSE) {
+      ctx.save();
+      ctx.fillStyle = "rgba(9, 12, 16, 0.78)";
+      ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
+      ctx.textAlign = "center";
+      ctx.fillStyle = state.screen === CONFIG.STATES.WIN ? CONFIG.COLORS.SUCCESS : CONFIG.COLORS.DANGER;
+      ctx.font = "bold 42px 'Segoe UI', sans-serif";
+      ctx.fillText(state.screen === CONFIG.STATES.WIN ? "CHAMBER STABILIZED" : "SYSTEM FAILURE", CONFIG.WIDTH / 2, CONFIG.HEIGHT / 2 - 20);
+      ctx.fillStyle = CONFIG.COLORS.TEXT_PRIMARY;
+      ctx.font = "18px 'Segoe UI', sans-serif";
+      ctx.fillText(state.outcomeReason, CONFIG.WIDTH / 2, CONFIG.HEIGHT / 2 + 20);
+      ctx.fillStyle = CONFIG.COLORS.ACCENT_AMBER;
+      ctx.font = "15px Consolas, monospace";
+      const prompt = state.screen === CONFIG.STATES.WIN ? "Press ENTER / Click to continue" : "Press R / Click to retry";
+      ctx.fillText(prompt, CONFIG.WIDTH / 2, CONFIG.HEIGHT / 2 + 60);
+      ctx.restore();
+    }
   }
 
   function gameLoop(timestamp) {

@@ -12,6 +12,7 @@ window.G1452.Levels = (function () {
 
   function loadLevel(levelNum) {
     state.currentLevel = levelNum;
+    state.outcomeReason = "";
     TachometerNetwork.loadLevel(levelNum);
     Flywheels.reset();
     CrystalBeam.reset();
@@ -27,8 +28,32 @@ window.G1452.Levels = (function () {
   }
 
   function update(dt) {
+    if (state.screen !== CONFIG.STATES.PLAYING) return;
+
     if (state.currentLevel === 1) {
       CrystalBeam.setExternalTorque(0);
+    }
+
+    // Check failure conditions
+    if (Flywheels.isRedlineFailed()) {
+      state.screen = CONFIG.STATES.LOSE;
+      state.outcomeReason = "Flywheel Redline Overload!";
+      return;
+    }
+    if (CrystalBeam.isFailed()) {
+      state.screen = CONFIG.STATES.LOSE;
+      state.outcomeReason = "Crystal Payload Shattered!";
+      return;
+    }
+
+    // Check win condition: 100% stability with all network nodes active
+    const allNodesActive = TachometerNetwork.getActiveNodeCount() === TachometerNetwork.getTotalNodeCount();
+    if (allNodesActive && CrystalBeam.getStabilityProgress() >= 1) {
+      state.screen = CONFIG.STATES.WIN;
+      state.outcomeReason =
+        state.currentLevel === 1
+          ? "Level 1 Complete! Monolith Court Stabilized."
+          : "Level 2 Complete! Desert Winds Overcome.";
     }
   }
 
@@ -56,6 +81,22 @@ window.G1452.Levels = (function () {
 
   function render(ctx) {
     renderTutorialOverlay(ctx);
+
+    // Stability progress bar
+    const prog = CrystalBeam.getStabilityProgress();
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
+    ctx.fillRect(CONFIG.WIDTH * 0.5 - 110, 148, 220, 14);
+    ctx.fillStyle = prog >= 1 ? "#22c55e" : "#38bdf8";
+    ctx.fillRect(CONFIG.WIDTH * 0.5 - 108, 150, 216 * prog, 10);
+    ctx.strokeStyle = "#475569";
+    ctx.strokeRect(CONFIG.WIDTH * 0.5 - 110, 148, 220, 14);
+
+    ctx.fillStyle = "#e6edf3";
+    ctx.font = "bold 11px Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(`STABILITY: ${Math.round(prog * 100)}%`, CONFIG.WIDTH * 0.5, 176);
+    ctx.restore();
   }
 
   return {

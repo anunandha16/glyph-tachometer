@@ -12,7 +12,8 @@ window.G1452.createInitialState = function createInitialState() {
     deltaTime: 0,
     fps: 0,
     frameCount: 0,
-    isRunning: false
+    isRunning: false,
+    outcomeReason: ""
   };
 };
 
