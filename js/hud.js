@@ -15,11 +15,13 @@ window.G1452.HUD = (function () {
     const avgRpm = TachometerNetwork.getAverageRpm();
 
     ctx.save();
-    ctx.fillStyle = "rgba(11, 14, 20, 0.82)";
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
-    ctx.lineWidth = 1;
-    ctx.fillRect(16, 16, 330, 118);
-    ctx.strokeRect(16, 16, 330, 118);
+    ctx.fillStyle = "rgba(11, 14, 20, 0.84)";
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(16, 16, 336, 122, 8);
+    ctx.fill();
+    ctx.stroke();
 
     ctx.textAlign = "left";
     ctx.fillStyle = CONFIG.COLORS.ACCENT_AMBER;

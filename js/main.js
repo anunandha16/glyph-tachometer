@@ -49,6 +49,10 @@ window.G1452 = window.G1452 || {};
       fpsFrames = 0;
     }
 
+    if (Input.wasKeyPressed("KeyM") && window.G1452.AudioSys) {
+      window.G1452.AudioSys.toggleMute();
+    }
+
     if (state.screen === CONFIG.STATES.PLAYING) {
       if (Input.wasKeyPressed("KeyP") || Input.wasKeyPressed("Escape")) {
         state.screen = CONFIG.STATES.PAUSED;
