@@ -6,6 +6,10 @@ window.G1452 = window.G1452 || {};
 window.G1452.TachometerNetwork = (function () {
   const { CONFIG, Input, Collision } = window.G1452;
 
+  const MAX_RPM = 120;
+  const MIN_RPM = 0;
+  const RPM_STEP = 10;
+
   let nodes = [];
   let connections = [];
   let selectedNodeId = null;
@@ -21,8 +25,8 @@ window.G1452.TachometerNetwork = (function () {
     selectedNodeId = null;
     if (level === 1) {
       nodes = [
-        { id: "node_left", zoneId: "left_flywheel", label: "West Obelisk", x: 130, y: 350, radius: 22, active: true, rpm: 0 },
-        { id: "node_right", zoneId: "right_flywheel", label: "East Obelisk", x: CONFIG.WIDTH - 130, y: 350, radius: 22, active: false, rpm: 0 }
+        { id: "node_left", zoneId: "left_flywheel", label: "West Obelisk", x: 130, y: 350, radius: 22, active: true, rpm: 40, feedbackTimer: 0, lastDelta: 0 },
+        { id: "node_right", zoneId: "right_flywheel", label: "East Obelisk", x: CONFIG.WIDTH - 130, y: 350, radius: 22, active: false, rpm: 0, feedbackTimer: 0, lastDelta: 0 }
       ];
       connections = [
         ["node_left", "hub"],
@@ -31,9 +35,9 @@ window.G1452.TachometerNetwork = (function () {
       ];
     } else {
       nodes = [
-        { id: "node_left", zoneId: "left_flywheel", label: "West Obelisk", x: 130, y: 350, radius: 22, active: true, rpm: 0 },
-        { id: "node_center", zoneId: "center_tachometer", label: "Crown Conduit", x: CONFIG.WIDTH * 0.5, y: 290, radius: 22, active: false, rpm: 0 },
-        { id: "node_right", zoneId: "right_flywheel", label: "East Obelisk", x: CONFIG.WIDTH - 130, y: 350, radius: 22, active: false, rpm: 0 }
+        { id: "node_left", zoneId: "left_flywheel", label: "West Obelisk", x: 130, y: 350, radius: 22, active: true, rpm: 40, feedbackTimer: 0, lastDelta: 0 },
+        { id: "node_center", zoneId: "center_tachometer", label: "Crown Conduit", x: CONFIG.WIDTH * 0.5, y: 290, radius: 22, active: false, rpm: 0, feedbackTimer: 0, lastDelta: 0 },
+        { id: "node_right", zoneId: "right_flywheel", label: "East Obelisk", x: CONFIG.WIDTH - 130, y: 350, radius: 22, active: false, rpm: 0, feedbackTimer: 0, lastDelta: 0 }
       ];
       connections = [
         ["node_left", "node_center"],
@@ -52,16 +56,69 @@ window.G1452.TachometerNetwork = (function () {
 
   function toggleNode(node) {
     node.active = !node.active;
+    if (node.active && node.rpm === 0) {
+      node.rpm = 30;
+    } else if (!node.active) {
+      node.rpm = 0;
+    }
     selectedNodeId = node.id;
+  }
+
+  function adjustNodeSpeed(node, delta) {
+    if (!node) return;
+    const prev = node.rpm;
+    node.rpm = Math.max(MIN_RPM, Math.min(MAX_RPM, node.rpm + delta));
+    node.active = node.rpm > 0;
+    if (node.rpm !== prev) {
+      node.feedbackTimer = 0.75;
+      node.lastDelta = node.rpm - prev;
+    }
+    selectedNodeId = node.id;
+  }
+
+  function getTargetNodeForKeyboard() {
+    const activeZone = Collision.getActiveZone();
+    if (activeZone) {
+      const zoneNode = nodes.find((n) => n.zoneId === activeZone.id);
+      if (zoneNode) return zoneNode;
+    }
+    if (selectedNodeId) {
+      return nodes.find((n) => n.id === selectedNodeId) || nodes[0];
+    }
+    return nodes[0] || null;
   }
 
   function update(dt) {
     pulseTime += dt;
 
-    // Mouse click selection on nodes
+    for (let i = 0; i < nodes.length; i++) {
+      if (nodes[i].feedbackTimer > 0) {
+        nodes[i].feedbackTimer = Math.max(0, nodes[i].feedbackTimer - dt);
+      }
+    }
+
+    // Mouse click selection on nodes or +/- speed buttons
     if (Input.mouse.justPressed) {
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
+        const btnY = n.y + n.radius + 32;
+        // Minus button: [n.x - 36, btnY - 10, 22, 20]
+        if (
+          Input.mouse.x >= n.x - 36 && Input.mouse.x <= n.x - 14 &&
+          Input.mouse.y >= btnY - 10 && Input.mouse.y <= btnY + 10
+        ) {
+          adjustNodeSpeed(n, -RPM_STEP);
+          break;
+        }
+        // Plus button: [n.x + 14, btnY - 10, 22, 20]
+        if (
+          Input.mouse.x >= n.x + 14 && Input.mouse.x <= n.x + 36 &&
+          Input.mouse.y >= btnY - 10 && Input.mouse.y <= btnY + 10
+        ) {
+          adjustNodeSpeed(n, RPM_STEP);
+          break;
+        }
+
         const dx = Input.mouse.x - n.x;
         const dy = Input.mouse.y - n.y;
         if (dx * dx + dy * dy <= (n.radius + 10) * (n.radius + 10)) {
@@ -81,6 +138,20 @@ window.G1452.TachometerNetwork = (function () {
         }
       }
     }
+
+    // Keyboard speed adjustments: Q / Equal (+) to increase, Z / Minus (-) to decrease
+    if (Input.wasKeyPressed("KeyQ") || Input.wasKeyPressed("Equal") || Input.wasKeyPressed("NumpadAdd")) {
+      adjustNodeSpeed(getTargetNodeForKeyboard(), RPM_STEP);
+    }
+    if (Input.wasKeyPressed("KeyZ") || Input.wasKeyPressed("Minus") || Input.wasKeyPressed("NumpadSubtract")) {
+      adjustNodeSpeed(getTargetNodeForKeyboard(), -RPM_STEP);
+    }
+  }
+
+  function getAverageRpm() {
+    if (nodes.length === 0) return 0;
+    const sum = nodes.reduce((acc, n) => acc + n.rpm, 0);
+    return Math.round(sum / nodes.length);
   }
 
   function getActiveNodeCount() {
@@ -131,6 +202,7 @@ window.G1452.TachometerNetwork = (function () {
 
   function renderHub(ctx) {
     const power = getNetworkPower();
+    const avgRpm = getAverageRpm();
     ctx.save();
     ctx.fillStyle = "#1e293b";
     ctx.strokeStyle = power > 0 ? "#f59e0b" : "#475569";
@@ -140,10 +212,19 @@ window.G1452.TachometerNetwork = (function () {
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = power === 1 ? "#22c55e" : power > 0 ? "#f59e0b" : "#64748b";
-    ctx.font = "bold 12px Consolas, monospace";
+    // Tachometer needle arc
+    const needleAngle = -Math.PI * 0.8 + (avgRpm / MAX_RPM) * Math.PI * 1.6;
+    ctx.strokeStyle = avgRpm >= 100 ? "#ef4444" : "#38bdf8";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(hub.x, hub.y);
+    ctx.lineTo(hub.x + Math.cos(needleAngle) * (hub.radius - 6), hub.y + Math.sin(needleAngle) * (hub.radius - 6));
+    ctx.stroke();
+
+    ctx.fillStyle = "#e6edf3";
+    ctx.font = "bold 11px Consolas, monospace";
     ctx.textAlign = "center";
-    ctx.fillText(`${Math.round(power * 100)}%`, hub.x, hub.y + 4);
+    ctx.fillText(`${avgRpm} RPM`, hub.x, hub.y + hub.radius + 14);
     ctx.restore();
   }
 
@@ -181,6 +262,33 @@ window.G1452.TachometerNetwork = (function () {
       ctx.font = "11px 'Segoe UI', sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(n.label, n.x, n.y + n.radius + 15);
+
+      // RPM readout and [-] / [+] speed control buttons
+      const btnY = n.y + n.radius + 32;
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1;
+      ctx.fillRect(n.x - 36, btnY - 10, 22, 20);
+      ctx.strokeRect(n.x - 36, btnY - 10, 22, 20);
+      ctx.fillRect(n.x + 14, btnY - 10, 22, 20);
+      ctx.strokeRect(n.x + 14, btnY - 10, 22, 20);
+
+      ctx.fillStyle = "#e6edf3";
+      ctx.font = "bold 13px Consolas, monospace";
+      ctx.fillText("-", n.x - 25, btnY + 4);
+      ctx.fillText("+", n.x + 25, btnY + 4);
+
+      ctx.fillStyle = n.rpm >= 100 ? "#ef4444" : "#38bdf8";
+      ctx.font = "bold 12px Consolas, monospace";
+      ctx.fillText(`${n.rpm}`, n.x, btnY + 4);
+
+      // Visual feedback flash on speed change
+      if (n.feedbackTimer > 0) {
+        ctx.fillStyle = n.lastDelta > 0 ? "#22c55e" : "#f59e0b";
+        ctx.font = "bold 12px Consolas, monospace";
+        const sign = n.lastDelta > 0 ? "+" : "";
+        ctx.fillText(`${sign}${n.lastDelta} RPM`, n.x, n.y - n.radius - 10);
+      }
       ctx.restore();
     }
   }
@@ -200,6 +308,8 @@ window.G1452.TachometerNetwork = (function () {
     render,
     getActiveNodeCount,
     getTotalNodeCount,
-    getNetworkPower
+    getNetworkPower,
+    getAverageRpm,
+    getNodes: () => nodes
   };
 })();
