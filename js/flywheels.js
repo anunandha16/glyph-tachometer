@@ -18,7 +18,7 @@ window.G1452.Flywheels = (function () {
   const flywheels = [
     { id: "fw_left", nodeId: "node_left", x: 285, y: 415, radius: 34, ratio: 1.0, angle: 0, currentRpm: 0, targetRpm: 0 },
     { id: "fw_right", nodeId: "node_right", x: CONFIG.WIDTH - 285, y: 415, radius: 34, ratio: 1.0, angle: 0, currentRpm: 0, targetRpm: 0 },
-    { id: "fw_center", nodeId: "hub", x: CONFIG.WIDTH * 0.5, y: 435, radius: 28, ratio: 1.25, angle: 0, currentRpm: 0, targetRpm: 0 }
+    { id: "fw_center", nodeId: "hub", x: CONFIG.WIDTH * 0.5, y: 435, radius: 28, ratio: 1.1, angle: 0, currentRpm: 0, targetRpm: 0 }
   ];
 
   function reset() {
