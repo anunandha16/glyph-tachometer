@@ -4,7 +4,7 @@
 window.G1452 = window.G1452 || {};
 
 (function () {
-  const { CONFIG, Input } = window.G1452;
+  const { CONFIG, Input, Environment } = window.G1452;
   const state = window.G1452.state;
 
   let canvas = null;
@@ -47,6 +47,7 @@ window.G1452 = window.G1452 || {};
       fpsFrames = 0;
     }
 
+    Environment.update(dt);
     Input.endFrame();
   }
 
@@ -68,28 +69,27 @@ window.G1452 = window.G1452 || {};
   }
 
   function renderFoundationStatus() {
-    const cx = CONFIG.WIDTH / 2;
-    const cy = CONFIG.HEIGHT / 2;
-
-    ctx.fillStyle = CONFIG.COLORS.TEXT_PRIMARY;
-    ctx.textAlign = "center";
-    ctx.font = "bold 36px 'Segoe UI', sans-serif";
-    ctx.fillText(CONFIG.TITLE, cx, cy - 40);
-
-    ctx.fillStyle = CONFIG.COLORS.ACCENT_AMBER;
-    ctx.font = "600 18px 'Segoe UI', sans-serif";
-    ctx.fillText("Phase 1: Engine & Input Foundation Active", cx, cy);
-
     const activeKeys = Input.getActiveKeys();
     const keysLabel = activeKeys.length > 0 ? activeKeys.join(", ") : "None";
     const mouseLabel = `(${Math.round(Input.mouse.x)}, ${Math.round(Input.mouse.y)}) ${Input.mouse.isDown ? "[DOWN]" : "[UP]"}`;
 
-    ctx.fillStyle = CONFIG.COLORS.TEXT_MUTED;
-    ctx.font = "15px Consolas, monospace";
-    ctx.fillText(`FPS: ${state.fps}  |  State: ${state.screen}  |  Keys: ${keysLabel}`, cx, cy + 40);
-    ctx.fillText(`Mouse: ${mouseLabel}`, cx, cy + 66);
+    // Compact top-left telemetry bar so the monolith court remains unobstructed
+    ctx.fillStyle = "rgba(11, 14, 20, 0.72)";
+    ctx.fillRect(16, 16, 470, 56);
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.45)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(16, 16, 470, 56);
 
-    // Draw subtle reticle at mouse position
+    ctx.fillStyle = CONFIG.COLORS.ACCENT_AMBER;
+    ctx.textAlign = "left";
+    ctx.font = "bold 14px 'Segoe UI', sans-serif";
+    ctx.fillText(`${CONFIG.TITLE}  —  Phase 2: Monolith Court`, 28, 38);
+
+    ctx.fillStyle = CONFIG.COLORS.TEXT_MUTED;
+    ctx.font = "12px Consolas, monospace";
+    ctx.fillText(`FPS: ${state.fps} | Keys: ${keysLabel} | Mouse: ${mouseLabel}`, 28, 58);
+
+    // Subtle reticle at mouse position
     ctx.strokeStyle = Input.mouse.isDown ? CONFIG.COLORS.ACCENT_AMBER : CONFIG.COLORS.ACCENT_CYAN;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -98,10 +98,7 @@ window.G1452 = window.G1452 || {};
   }
 
   function render() {
-    ctx.fillStyle = CONFIG.COLORS.BG_DARK;
-    ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
-
-    renderGrid();
+    Environment.render(ctx);
     renderFoundationStatus();
   }
 
