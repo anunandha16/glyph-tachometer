@@ -4,7 +4,7 @@
 window.G1452 = window.G1452 || {};
 
 (function () {
-  const { CONFIG, Input, Environment, Player } = window.G1452;
+  const { CONFIG, Input, Environment, Collision, Player } = window.G1452;
   const state = window.G1452.state;
 
   let canvas = null;
@@ -100,6 +100,7 @@ window.G1452 = window.G1452 || {};
 
   function render() {
     Environment.render(ctx);
+    Collision.render(ctx);
     Player.render(ctx);
     renderFoundationStatus();
   }

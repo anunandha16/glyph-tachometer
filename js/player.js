@@ -4,7 +4,7 @@
 window.G1452 = window.G1452 || {};
 
 window.G1452.Player = (function () {
-  const { CONFIG, Input } = window.G1452;
+  const { CONFIG, Input, Collision } = window.G1452;
   const P = CONFIG.PHYSICS;
 
   const player = {
@@ -94,7 +94,7 @@ window.G1452.Player = (function () {
     // 4. Apply gravity
     player.vy += P.GRAVITY * dt;
 
-    // 5. Integrate position & clamp horizontal boundaries
+    // 5. Integrate X & resolve horizontal collisions
     player.x += player.vx * dt;
     if (player.x < P.BOUND_MARGIN) {
       player.x = P.BOUND_MARGIN;
@@ -105,19 +105,14 @@ window.G1452.Player = (function () {
       player.vx = 0;
       player.targetX = null;
     }
+    Collision.resolvePlayerX(player);
 
-    const prevY = player.y;
+    // 6. Integrate Y & resolve vertical collisions
     player.y += player.vy * dt;
+    Collision.resolvePlayerY(player);
 
-    // 6. Ground detection (dais + court floor)
-    const groundY = getGroundYAt(player.x);
-    if (player.y >= groundY && (prevY <= groundY + 12 || player.vy >= 0)) {
-      player.y = groundY;
-      player.vy = 0;
-      player.isGrounded = true;
-    } else if (player.y < groundY) {
-      player.isGrounded = false;
-    }
+    // 7. Update mechanical interaction zones
+    Collision.updateZones(player);
 
     player.animTime += dt;
   }
