@@ -4,7 +4,7 @@
 window.G1452 = window.G1452 || {};
 
 (function () {
-  const { CONFIG, Input, Environment, Collision, TachometerNetwork, Flywheels, Player } = window.G1452;
+  const { CONFIG, Input, Environment, Collision, TachometerNetwork, Flywheels, CrystalBeam, Player } = window.G1452;
   const state = window.G1452.state;
 
   let canvas = null;
@@ -50,6 +50,7 @@ window.G1452 = window.G1452 || {};
     Environment.update(dt);
     TachometerNetwork.update(dt);
     Flywheels.update(dt);
+    CrystalBeam.update(dt);
     Player.update(dt);
     Input.endFrame();
   }
@@ -104,6 +105,7 @@ window.G1452 = window.G1452 || {};
     Environment.render(ctx);
     TachometerNetwork.render(ctx);
     Flywheels.render(ctx);
+    CrystalBeam.render(ctx);
     Collision.render(ctx);
     Player.render(ctx);
     renderFoundationStatus();
