@@ -9,7 +9,7 @@ window.G1452.CrystalBeam = (function () {
   const BEAM_X = CONFIG.WIDTH * 0.5;
   const BEAM_Y = 365;
   const BEAM_HALF_LEN = 130;
-  const SAFE_ZONE_HALF = 36;
+  let safeZoneHalf = 36;
   const MAX_TILT = 0.42;
 
   let beamAngle = 0;
@@ -20,14 +20,15 @@ window.G1452.CrystalBeam = (function () {
   let externalTorque = 0; // Used by desert wind in Level 2
   let stabilityProgress = 0; // 0..1
 
-  function reset() {
+  function reset(levelNum = 1) {
     beamAngle = 0;
-    crystalOffset = 0;
+    crystalOffset = levelNum === 2 ? 14 : 0;
     crystalVel = 0;
     crystalShattered = false;
     crystalIntegrity = 100;
     externalTorque = 0;
     stabilityProgress = 0;
+    safeZoneHalf = levelNum === 2 ? 26 : 36;
   }
 
   function setExternalTorque(torque) {
@@ -35,7 +36,7 @@ window.G1452.CrystalBeam = (function () {
   }
 
   function isCrystalInSafeZone() {
-    return !crystalShattered && Math.abs(crystalOffset) <= SAFE_ZONE_HALF;
+    return !crystalShattered && Math.abs(crystalOffset) <= safeZoneHalf;
   }
 
   function update(dt) {
@@ -102,10 +103,10 @@ window.G1452.CrystalBeam = (function () {
 
     // Central safe zone marker
     ctx.fillStyle = inSafe ? "rgba(34, 197, 94, 0.45)" : "rgba(56, 189, 248, 0.25)";
-    ctx.fillRect(-SAFE_ZONE_HALF, -7, SAFE_ZONE_HALF * 2, 14);
+    ctx.fillRect(-safeZoneHalf, -7, safeZoneHalf * 2, 14);
     ctx.strokeStyle = inSafe ? "#22c55e" : "#38bdf8";
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(-SAFE_ZONE_HALF, -7, SAFE_ZONE_HALF * 2, 14);
+    ctx.strokeRect(-safeZoneHalf, -7, safeZoneHalf * 2, 14);
 
     // Fragile Crystal Payload
     if (!crystalShattered) {
@@ -131,7 +132,7 @@ window.G1452.CrystalBeam = (function () {
     ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
     ctx.fillRect(-barW / 2, 34, barW, 8);
     ctx.fillStyle = "rgba(34, 197, 94, 0.5)";
-    const safeW = (SAFE_ZONE_HALF / BEAM_HALF_LEN) * barW;
+    const safeW = (safeZoneHalf / BEAM_HALF_LEN) * barW;
     ctx.fillRect(-safeW / 2, 34, safeW, 8);
 
     if (!crystalShattered) {

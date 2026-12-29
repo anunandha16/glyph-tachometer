@@ -15,7 +15,7 @@ window.G1452.Levels = (function () {
     state.outcomeReason = "";
     TachometerNetwork.loadLevel(levelNum);
     Flywheels.reset();
-    CrystalBeam.reset();
+    CrystalBeam.reset(levelNum);
     Player.reset();
 
     if (levelNum === 1) {
@@ -58,24 +58,33 @@ window.G1452.Levels = (function () {
   }
 
   function renderTutorialOverlay(ctx) {
-    if (state.currentLevel !== 1) return;
-
     ctx.save();
     ctx.fillStyle = "rgba(11, 14, 20, 0.78)";
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+    ctx.strokeStyle = state.currentLevel === 1 ? "rgba(56, 189, 248, 0.45)" : "rgba(245, 158, 11, 0.55)";
     ctx.lineWidth = 1;
     ctx.fillRect(CONFIG.WIDTH - 430, 16, 414, 78);
     ctx.strokeRect(CONFIG.WIDTH - 430, 16, 414, 78);
 
-    ctx.fillStyle = "#38bdf8";
-    ctx.font = "bold 13px 'Segoe UI', sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText("LEVEL 1: INTRODUCTORY MONOLITH COURT (NO WIND)", CONFIG.WIDTH - 416, 36);
+    if (state.currentLevel === 1) {
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 13px 'Segoe UI', sans-serif";
+      ctx.fillText("LEVEL 1: INTRODUCTORY MONOLITH COURT (NO WIND)", CONFIG.WIDTH - 416, 36);
 
-    ctx.fillStyle = "#cbd5e1";
-    ctx.font = "12px 'Segoe UI', sans-serif";
-    ctx.fillText("Move: A/D or Arrows | Jump: Space/W | Click or [E] to toggle nodes", CONFIG.WIDTH - 416, 56);
-    ctx.fillText("Adjust RPM: +/- buttons or Q/Z | Keep crystal centered, avoid Redline!", CONFIG.WIDTH - 416, 76);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "12px 'Segoe UI', sans-serif";
+      ctx.fillText("Move: A/D or Arrows | Jump: Space/W | Click or [E] to toggle nodes", CONFIG.WIDTH - 416, 56);
+      ctx.fillText("Adjust RPM: +/- buttons or Q/Z | Keep crystal centered, avoid Redline!", CONFIG.WIDTH - 416, 76);
+    } else {
+      ctx.fillStyle = "#f59e0b";
+      ctx.font = "bold 13px 'Segoe UI', sans-serif";
+      ctx.fillText("LEVEL 2: ADVANCED MONOLITH COURT (3-NODE + WIND)", CONFIG.WIDTH - 416, 36);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "12px 'Segoe UI', sans-serif";
+      ctx.fillText("Activate all 3 nodes (West, Crown Conduit, East) & balance crystal.", CONFIG.WIDTH - 416, 56);
+      ctx.fillText("Narrower safe zone! Counteract desert wind gusts with flywheel RPM.", CONFIG.WIDTH - 416, 76);
+    }
     ctx.restore();
   }
 
