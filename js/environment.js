@@ -7,6 +7,7 @@ window.G1452.Environment = (function () {
   const { CONFIG } = window.G1452;
   const W = CONFIG.WIDTH;
   const H = CONFIG.HEIGHT;
+  let cachedBackdrop = null;
 
   // Ambient drifting desert dust motes
   const dustMotes = Array.from({ length: 42 }, (_, i) => ({
@@ -203,19 +204,25 @@ window.G1452.Environment = (function () {
     }
   }
 
+  function ensureBackdrop() {
+    if (cachedBackdrop) return cachedBackdrop;
+    cachedBackdrop = document.createElement("canvas");
+    cachedBackdrop.width = W;
+    cachedBackdrop.height = H;
+    const bctx = cachedBackdrop.getContext("2d");
+
+    drawSky(bctx);
+    drawDunes(bctx);
+    drawObelisk(bctx, 130, 538, 66, 290, "rgba(56, 189, 248, 0.7)");
+    drawObelisk(bctx, W - 130, 538, 66, 290, "rgba(245, 158, 11, 0.75)");
+    drawBrokenColumn(bctx, 275, 560, 48, 145);
+    drawBrokenColumn(bctx, W - 275, 560, 48, 115);
+    drawMonolithCourt(bctx);
+    return cachedBackdrop;
+  }
+
   function render(ctx) {
-    drawSky(ctx);
-    drawDunes(ctx);
-
-    // Ancient obelisks framing the court
-    drawObelisk(ctx, 130, 538, 66, 290, "rgba(56, 189, 248, 0.7)");
-    drawObelisk(ctx, W - 130, 538, 66, 290, "rgba(245, 158, 11, 0.75)");
-
-    // Weathered ruin columns
-    drawBrokenColumn(ctx, 275, 560, 48, 145);
-    drawBrokenColumn(ctx, W - 275, 560, 48, 115);
-
-    drawMonolithCourt(ctx);
+    ctx.drawImage(ensureBackdrop(), 0, 0);
     drawDustMotes(ctx);
   }
 
