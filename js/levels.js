@@ -9,6 +9,15 @@ window.G1452.Levels = (function () {
 
   let windActive = false;
   let windForce = 0;
+  let windTime = 0;
+
+  const sandParticles = Array.from({ length: 55 }, (_, i) => ({
+    x: (i * 73) % CONFIG.WIDTH,
+    y: 110 + ((i * 47) % (CONFIG.HEIGHT - 160)),
+    len: 14 + (i % 4) * 8,
+    speed: 260 + (i % 5) * 60,
+    alpha: 0.18 + (i % 3) * 0.12
+  }));
 
   function loadLevel(levelNum) {
     state.currentLevel = levelNum;
@@ -21,9 +30,12 @@ window.G1452.Levels = (function () {
     if (levelNum === 1) {
       windActive = false;
       windForce = 0;
+      windTime = 0;
       CrystalBeam.setExternalTorque(0);
     } else {
       windActive = true;
+      windTime = 0;
+      windForce = 0.08;
     }
   }
 
@@ -32,6 +44,21 @@ window.G1452.Levels = (function () {
 
     if (state.currentLevel === 1) {
       CrystalBeam.setExternalTorque(0);
+    } else {
+      windTime += dt;
+      // Changing direction and intensity of eroding desert wind
+      windForce = Math.sin(windTime * 0.55) * 0.14 + Math.sin(windTime * 1.35) * 0.05;
+      CrystalBeam.setExternalTorque(windForce);
+
+      for (let i = 0; i < sandParticles.length; i++) {
+        const p = sandParticles[i];
+        const dir = windForce >= 0 ? 1 : -1;
+        const mag = 0.35 + Math.abs(windForce) * 5;
+        p.x += dir * p.speed * mag * dt;
+        p.y += Math.sin(windTime * 3 + i) * 18 * dt;
+        if (p.x > CONFIG.WIDTH + 30) p.x = -30;
+        if (p.x < -30) p.x = CONFIG.WIDTH + 30;
+      }
     }
 
     // Check failure conditions
@@ -88,7 +115,41 @@ window.G1452.Levels = (function () {
     ctx.restore();
   }
 
+  function renderWindEffects(ctx) {
+    if (!windActive) return;
+
+    ctx.save();
+    // Blowing sand streaks
+    for (let i = 0; i < sandParticles.length; i++) {
+      const p = sandParticles[i];
+      ctx.strokeStyle = `rgba(253, 210, 150, ${p.alpha})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + (windForce >= 0 ? p.len : -p.len), p.y + 2);
+      ctx.stroke();
+    }
+
+    // Wind indicator badge
+    const bx = CONFIG.WIDTH - 220;
+    const by = 104;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.65)";
+    ctx.lineWidth = 1;
+    ctx.fillRect(bx, by, 204, 34);
+    ctx.strokeRect(bx, by, 204, 34);
+
+    const dirLabel = windForce >= 0 ? "EAST >>>" : "<<< WEST";
+    const pct = Math.min(100, Math.round((Math.abs(windForce) / 0.19) * 100));
+    ctx.fillStyle = "#f59e0b";
+    ctx.font = "bold 12px Consolas, monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(`WIND: ${dirLabel} ${pct}%`, bx + 12, by + 21);
+    ctx.restore();
+  }
+
   function render(ctx) {
+    renderWindEffects(ctx);
     renderTutorialOverlay(ctx);
 
     // Stability progress bar
