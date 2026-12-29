@@ -16,6 +16,7 @@ window.G1452.CrystalBeam = (function () {
   let crystalOffset = 0; // -BEAM_HALF_LEN .. +BEAM_HALF_LEN
   let crystalVel = 0;
   let crystalShattered = false;
+  let crystalIntegrity = 100; // 0..100
   let externalTorque = 0; // Used by desert wind in Level 2
   let stabilityProgress = 0; // 0..1
 
@@ -24,6 +25,7 @@ window.G1452.CrystalBeam = (function () {
     crystalOffset = 0;
     crystalVel = 0;
     crystalShattered = false;
+    crystalIntegrity = 100;
     externalTorque = 0;
     stabilityProgress = 0;
   }
@@ -56,11 +58,20 @@ window.G1452.CrystalBeam = (function () {
 
     if (Math.abs(crystalOffset) > BEAM_HALF_LEN - 5) {
       crystalShattered = true;
+      crystalIntegrity = 0;
     }
 
-    // Track stability progress when crystal is centered
-    if (isCrystalInSafeZone() && (leftRpm > 0 || rightRpm > 0)) {
-      stabilityProgress = Math.min(1, stabilityProgress + dt * 0.08);
+    // Track stability progress & crystal integrity damage outside safe zone
+    if (isCrystalInSafeZone()) {
+      if (leftRpm > 0 || rightRpm > 0) {
+        stabilityProgress = Math.min(1, stabilityProgress + dt * 0.08);
+      }
+      crystalIntegrity = Math.min(100, crystalIntegrity + dt * 4);
+    } else {
+      crystalIntegrity = Math.max(0, crystalIntegrity - dt * 18);
+      if (crystalIntegrity <= 0) {
+        crystalShattered = true;
+      }
     }
   }
 
@@ -127,6 +138,15 @@ window.G1452.CrystalBeam = (function () {
       const markerX = (crystalOffset / BEAM_HALF_LEN) * (barW / 2);
       ctx.fillStyle = inSafe ? "#22c55e" : "#ef4444";
       ctx.fillRect(markerX - 3, 32, 6, 12);
+
+      // Crystal integrity & warning feedback
+      ctx.fillStyle = inSafe ? "#94a3b8" : "#ef4444";
+      ctx.font = "bold 11px Consolas, monospace";
+      ctx.textAlign = "center";
+      const statusText = inSafe
+        ? `INTEGRITY: ${Math.round(crystalIntegrity)}%`
+        : `WARNING: UNSTABLE! (${Math.round(crystalIntegrity)}%)`;
+      ctx.fillText(statusText, 0, 56);
     } else {
       ctx.fillStyle = "#ef4444";
       ctx.font = "bold 12px 'Segoe UI', sans-serif";
@@ -144,6 +164,8 @@ window.G1452.CrystalBeam = (function () {
     setExternalTorque,
     isCrystalInSafeZone,
     isCrystalShattered: () => crystalShattered,
+    isFailed: () => crystalShattered || crystalIntegrity <= 0,
+    getIntegrity: () => crystalIntegrity,
     getStabilityProgress: () => stabilityProgress
   };
 })();
