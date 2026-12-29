@@ -122,6 +122,11 @@ window.G1452.Levels = (function () {
     if (!windActive) return;
 
     ctx.save();
+    // Subtle desert dust haze proportional to wind intensity
+    const hazeAlpha = Math.min(0.14, Math.abs(windForce) * 0.65);
+    ctx.fillStyle = `rgba(217, 119, 6, ${hazeAlpha})`;
+    ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
+
     // Blowing sand streaks
     for (let i = 0; i < sandParticles.length; i++) {
       const p = sandParticles[i];
