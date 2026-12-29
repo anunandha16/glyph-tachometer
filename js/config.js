@@ -26,5 +26,17 @@ window.G1452.CONFIG = Object.freeze({
     TEXT_MUTED: "#8b949e",
     DANGER: "#ef4444",
     SUCCESS: "#22c55e"
+  }),
+  PHYSICS: Object.freeze({
+    GRAVITY: 1650,
+    JUMP_VELOCITY: -590,
+    MOVE_SPEED: 280,
+    ACCEL: 2200,
+    FRICTION: 1900,
+    COURT_FLOOR_Y: 560,
+    DAIS_Y: 542,
+    DAIS_LEFT: 430,
+    DAIS_RIGHT: 850,
+    BOUND_MARGIN: 44
   })
 });
