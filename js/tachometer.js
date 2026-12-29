@@ -62,6 +62,7 @@ window.G1452.TachometerNetwork = (function () {
       node.rpm = 0;
     }
     selectedNodeId = node.id;
+    if (window.G1452.AudioSys) window.G1452.AudioSys.playToggle(node.active);
   }
 
   function adjustNodeSpeed(node, delta) {
@@ -72,6 +73,7 @@ window.G1452.TachometerNetwork = (function () {
     if (node.rpm !== prev) {
       node.feedbackTimer = 0.75;
       node.lastDelta = node.rpm - prev;
+      if (window.G1452.AudioSys) window.G1452.AudioSys.playRpmTick(delta > 0);
     }
     selectedNodeId = node.id;
   }

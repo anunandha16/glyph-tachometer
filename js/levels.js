@@ -65,11 +65,13 @@ window.G1452.Levels = (function () {
     if (Flywheels.isRedlineFailed()) {
       state.screen = CONFIG.STATES.LOSE;
       state.outcomeReason = "Flywheel Redline Overload!";
+      if (window.G1452.AudioSys) window.G1452.AudioSys.playLose();
       return;
     }
     if (CrystalBeam.isFailed()) {
       state.screen = CONFIG.STATES.LOSE;
       state.outcomeReason = "Crystal Payload Shattered!";
+      if (window.G1452.AudioSys) window.G1452.AudioSys.playLose();
       return;
     }
 
@@ -77,6 +79,7 @@ window.G1452.Levels = (function () {
     const allNodesActive = TachometerNetwork.getActiveNodeCount() === TachometerNetwork.getTotalNodeCount();
     if (allNodesActive && CrystalBeam.getStabilityProgress() >= 1) {
       state.screen = CONFIG.STATES.WIN;
+      if (window.G1452.AudioSys) window.G1452.AudioSys.playWin();
       state.outcomeReason =
         state.currentLevel === 1
           ? "Level 1 Complete! Monolith Court Stabilized."
