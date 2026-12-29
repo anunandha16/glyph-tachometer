@@ -4,7 +4,7 @@
 window.G1452 = window.G1452 || {};
 
 (function () {
-  const { CONFIG, Input, Environment, Collision, Player } = window.G1452;
+  const { CONFIG, Input, Environment, Collision, TachometerNetwork, Player } = window.G1452;
   const state = window.G1452.state;
 
   let canvas = null;
@@ -48,6 +48,7 @@ window.G1452 = window.G1452 || {};
     }
 
     Environment.update(dt);
+    TachometerNetwork.update(dt);
     Player.update(dt);
     Input.endFrame();
   }
@@ -100,6 +101,7 @@ window.G1452 = window.G1452 || {};
 
   function render() {
     Environment.render(ctx);
+    TachometerNetwork.render(ctx);
     Collision.render(ctx);
     Player.render(ctx);
     renderFoundationStatus();
