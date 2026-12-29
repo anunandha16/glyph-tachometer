@@ -128,6 +128,15 @@ window.G1452.Flywheels = (function () {
       ctx.stroke();
     }
 
+    // High-RPM motion blur arc
+    if (fw.currentRpm > 70) {
+      ctx.strokeStyle = fw.currentRpm >= 100 ? "rgba(239, 68, 68, 0.35)" : "rgba(245, 158, 11, 0.3)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, fw.radius - 6, 0, Math.PI * 0.85);
+      ctx.stroke();
+    }
+
     // Center axle cap
     ctx.fillStyle = "#38bdf8";
     ctx.beginPath();

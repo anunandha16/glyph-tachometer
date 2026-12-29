@@ -108,10 +108,11 @@ window.G1452.CrystalBeam = (function () {
     ctx.lineWidth = 1.5;
     ctx.strokeRect(-safeZoneHalf, -7, safeZoneHalf * 2, 14);
 
-    // Fragile Crystal Payload
+    // Fragile Crystal Payload with subtle levitation pulse
     if (!crystalShattered) {
+      const hoverPulse = Math.sin(performance.now() * 0.005) * 2;
       ctx.save();
-      ctx.translate(crystalOffset, -22);
+      ctx.translate(crystalOffset, -22 + hoverPulse);
       ctx.fillStyle = inSafe ? "#38bdf8" : "#f59e0b";
       ctx.strokeStyle = "#e0f2fe";
       ctx.lineWidth = 1.5;
