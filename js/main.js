@@ -4,7 +4,7 @@
 window.G1452 = window.G1452 || {};
 
 (function () {
-  const { CONFIG, Input, Environment, Collision, TachometerNetwork, Flywheels, CrystalBeam, Player } = window.G1452;
+  const { CONFIG, Input, Environment, Collision, TachometerNetwork, Flywheels, CrystalBeam, Player, Levels } = window.G1452;
   const state = window.G1452.state;
 
   let canvas = null;
@@ -28,6 +28,7 @@ window.G1452 = window.G1452 || {};
     canvas.height = CONFIG.HEIGHT;
 
     Input.init(canvas);
+    Levels.loadLevel(1);
 
     state.isRunning = true;
     lastTimestamp = performance.now();
@@ -48,6 +49,7 @@ window.G1452 = window.G1452 || {};
     }
 
     Environment.update(dt);
+    Levels.update(dt);
     TachometerNetwork.update(dt);
     Flywheels.update(dt);
     CrystalBeam.update(dt);
@@ -108,6 +110,7 @@ window.G1452 = window.G1452 || {};
     CrystalBeam.render(ctx);
     Collision.render(ctx);
     Player.render(ctx);
+    Levels.render(ctx);
     renderFoundationStatus();
   }
 
